@@ -1,0 +1,270 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{\usepackage[hyphens]{url}}
+\makeatletter
+\newcommand{\fallbackseqsplit}[1]{\@tfor\next:=#1\do{\next\allowbreak}}
+\IfFileExists{seqsplit.sty}{\usepackage{seqsplit}}{\let\seqsplit\fallbackseqsplit}
+\makeatother
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+
+\title{An Exact Zero-Float Upper Bound $C_{89f} \le 211/100 < \log(33/4)$ for the Three-Color Ramsey Multiplicity Exponent}
+\author{Nakul Tiruviluamala\\
+\small\texttt{@theslyprofessor} (AI-assisted research, audited and verified by the author)}
+\date{December 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For integers $n \ge t \ge 2$, let $m_3(n, t)$ denote the minimum number of monochromatic $t$-vertex subsets over all $3$-edge-colorings of $K_n$, let $c_t^{(3)} := \lim_{n \to \infty} m_3(n, t) / \binom{n}{t}$, and define the three-color Ramsey multiplicity exponent (constant $C_{89f}$ of \texttt{teorth/optimizationproblems}) by
+\[
+C_{89f} := \limsup_{t \to \infty} \frac{-\log c_t^{(3)}}{t^2}
+\]
+with natural logarithm. Building on the delayed-activation and common-score framework of Shanahan \cite{Sha2026-89f} (which gave $C_{89f} \le 211381/100000 = 2.11381$, base $< 207/25 = 8.28$), we prove the strictly sharper unconditional bound
+\[
+C_{89f} \le \frac{211}{100} = 2.11 < \log\!\left(\frac{33}{4}\right) = \log(8.25) \approx 2.11021320,
+\]
+whence $c_t^{(3)} \ge (4/33)^{t^2} = 8.25^{-t^2}$ for all sufficiently large $t$. Five elementary structural improvements account for the gain: (i) per-cell asymmetric ordinary prefix predictors for non-green outputs, (ii) decoupled Book Lemma ceilings $g_{\mathrm{win}}(s)$ and $g_{\mathrm{red}}(s)$ paired with the exact normalized forced-walk cost $Q(U-w)(S \pm D)$, (iii) three-band imbalance partitioning $|D|/E \in [0, 0.017], [0.017, 0.036], [0.036, 0.053]$ with band-specific Part~D score powers $J \in \{5, 6, 9\}$ retaining Green's retrospective prefix imbalance saving $2UD^2/(L-v)$ on every Phase~2 branch, (iv) paired asymmetric imbalance completion rates $(k_a, k_b)$, and (v) finer Book discretization ($K=16$, $23$ heat planes, asymmetric Red suffix $(h_g, h_b) = (0.700, 0.722)$, $L = 0.52$) certified across the forced-walk interval by exact 2D tensor-product Bernstein polynomials. Every finite inequality is independently certified in exact zero-float rational arithmetic by two pure-stdlib Python verifiers sharing zero code (\texttt{certify\_89f.py} at binary scale $2^{96}$ and \texttt{recount\_89f\_independent.py} at decimal scale $10^{28}$ with direct polarized blossoms), with $0$ AST float violations, $0$ raw \texttt{assert}s, and $29/29$ label-matched negative controls rejected.
+\end{abstract}
+
+\section{Problem Statement and Headline Theorem}
+
+Let $m_3(n, t)$ be the minimum number of monochromatic $t$-sets in a $3$-edge-coloring of $K_n$, and let $D_i(k)$ denote the number of ordered $k$-tuples of distinct vertices spanning a color-$i$ clique, divided by $n^k$ (counting the empty tuple once and each singleton in every color). By induced-subgraph averaging, $c_t^{(3)} = \lim_{n \to \infty} m_3(n, t) / \binom{n}{t}$ exists and satisfies $c_t^{(3)} \ge D_i(t)$ for every color $i$ and $t \ge 2$ \cite{CY2011, Sha2026-89f}.
+
+\begin{theorem}[Main Result]\label{thm:main}
+Let $G := 211/100$ and $B := 33/4$. Then
+\[
+C_{89f} := \limsup_{t \to \infty} \frac{-\log c_t^{(3)}}{t^2} \le G < \log B.
+\]
+In particular, for every sufficiently large $t$, $c_t^{(3)} \ge (4/33)^{t^2} = 8.25^{-t^2}$.
+\end{theorem}
+
+This theorem is unconditional: it uses no unproved conjecture, no external Ramsey-number bound, and no prior numerical certificate. All finite inequalities are verified from scratch in exact rational arithmetic over \texttt{witness\_89f.json}. For comparison, Conlon's three-color recursion \cite{Con2012} has exact exponential rate $\Gamma_3 \in (\log 8.321, \log 8.322)$ (around $2.11881$, see \cite[Part~E]{Sha2026-89f}), and the prior best upper bound on \texttt{constants/89f.md} is $211381/100000 = 2.11381$ (base $< 207/25 = 8.28$) \cite{Sha2026-89f}. Our bound reduces the exponent by $0.00381$ below \cite{Sha2026-89f}, extending the gain over Conlon's recursion by $+76.3\%$.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Upper bound on $C_{89f}$ & Base $e^G$ & Reference & Method \\
+\midrule
+$\frac{5}{2}\log 3 \approx 2.74653$ & $3^{5/2} \approx 15.588$ & \cite{BG2023} & Fixed-proportion $1/3$ pivoting \\
+$\log(8.322) \approx 2.11890^*$ & $(8.321, 8.322)$ & \cite{Con2012, Sha2026-89f} & Conlon recursion exact rate $\Gamma_3$ \\
+$211381/100000 = 2.11381^*$ & $< 207/25 = 8.28$ & \cite{Sha2026-89f} & Single-box delayed activation ($J=8, K=4$) \\
+$211/100 = 2.11^*$ & $< 33/4 = 8.25$ & This work & 3-band split-ceiling ($J \in \{5,6,9\}, K=16$) \\
+\bottomrule
+\end{tabular}
+\caption{Progression of upper bounds on $C_{89f}$. Asterisked rows are unrefereed and pending independent third-party replay.}
+\end{table}
+
+\section{Analytic Preliminaries: Convexity, Quadrature, and Benchmark}
+
+For positive rates $a, b > 0$ satisfying $e^{-a} + e^{-b} < 1$, define on $(0, 1]$
+\[
+L_{a,b}(u) := -u \log\!\left(1 - e^{-a/u} - e^{-b/u}\right), \qquad L_{a,b}(0) := 0, \qquad I(a, b; u) := \int_0^u L_{a,b}(t)\,dt,
+\]
+and write $I(a, b) := I(a, b; 1)$.
+
+\begin{lemma}[Monotonicity, Convexity, and Concavity]\label{lem:Lconvex}
+Let $a, b > 0$ satisfy $e^{-a} + e^{-b} < 1$. Then:
+\begin{enumerate}
+\item $L_{a,b}$ extends continuously to $L_{a,b}(0) = 0$ and is strictly increasing and strictly convex on $(0, 1]$.
+\item For any $0 \le u_0 < u_1 \le 1$, composite midpoint sums lower-bound and composite trapezoid sums upper-bound $\int_{u_0}^{u_1} L_{a,b}(t)\,dt$. Moreover, on any cell $[a_0, b_0] \subset (0, 1)$, the function $t \mapsto L_{a,b}(1 - t)$ is convex, so its secant chord through upper endpoint bounds $(a_0, y_a)$ and $(b_0, y_b)$ integrates to an upper bound on $\int_{a_0}^v L_{a,b}(1-t)\,dt$ for all $v \in [a_0, b_0]$.
+\item The tail integral $F_{a,b}(u) := \int_u^1 L_{a,b}(t)\,dt$ is globally strictly concave on $(0, 1]$, so for every $u, u_m \in (0, 1]$,
+\[
+F_{a,b}(u) \le F_{a,b}(u_m) - L_{a,b}(u_m)(u - u_m).
+\]
+\item For $h > \log 2$, the Conlon functional $\Phi_2(h) := 2h + \int_0^1 L_{h,h}(u)\,du$ is strictly convex. Hence if $\Phi_2(h_0) < \min(\Phi_2(h_0 - \delta), \Phi_2(h_0 + \delta))$, then $\Gamma_3 := \inf_{h > \log 2} \Phi_2(h)$ satisfies
+\[
+2\Phi_2(h_0) - \max\bigl(\Phi_2(h_0 - \delta), \Phi_2(h_0 + \delta)\bigr) \le \Gamma_3 \le \Phi_2(h_0).
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $H(x) := 1 - e^{-ax} - e^{-bx}$ for $x \ge 1$. Then $H(x) \ge H(1) > 0$, $H'(x) = a e^{-ax} + b e^{-bx} > 0$, and $H''(x) = -a^2 e^{-ax} - b^2 e^{-bx} < 0$. Hence $\phi(x) := -\log H(x)$ satisfies $\phi'(x) = -H'(x)/H(x) < 0$ and $\phi''(x) = ((H')^2 - H H'') / H^2 > 0$. Since $L_{a,b}(u) = u\,\phi(1/u)$ is the perspective of the strictly convex function $\phi$, we have $L''_{a,b}(u) = \phi''(1/u)/u^3 > 0$ on $(0, 1]$. Expanding $L_{a,b}(u) = \sum_{m \ge 1} \frac{u}{m}(e^{-a/u} + e^{-b/u})^m$ shows termwise that $L_{a,b}$ is strictly increasing and $L_{a,b}(u) \to 0$ as $u \to 0^+$. This proves (1) and (2) by Jensen's inequality and convexity. For (3), $F''_{a,b}(u) = -L'_{a,b}(u) < 0$ on $(0, 1]$, giving global strict concavity. For (4), differentiating under the integral yields $\Phi''_2(h) = \int_0^1 \frac{2 e^{-h/u}}{u(1 - 2e^{-h/u})^2}\,du > 0$. By strict convexity, the unique minimizer $h_*$ lies in $(h_0 - \delta, h_0 + \delta)$. If $h_* \in [h_0, h_0 + \delta]$, convexity of secant slopes gives $(\Phi_2(h_0) - \Phi_2(h_0 - \delta))/\delta \le (\Phi_2(h_*) - \Phi_2(h_0))/(h_* - h_0)$, and since $\Phi_2(h_0) - \Phi_2(h_0 - \delta) < 0$ and $(h_* - h_0)/\delta \le 1$, $\Phi_2(h_*) \ge 2\Phi_2(h_0) - \Phi_2(h_0 - \delta)$. The case $h_* \in [h_0 - \delta, h_0]$ is symmetric.
+\end{proof}
+
+Both verifiers invoke Lemma~\ref{lem:Lconvex}(4) at $h_0 = 0.7617$, $\delta = 0.0008$ to independently verify $\log(8.321) < \Gamma_3 < \log(8.322)$ as a calibration check matching \cite[Parts~E--F]{Sha2026-89f}.
+
+\section{Counting Framework and Five Structural Improvements}
+
+We work in the deterministic ordered-clique counting framework of \cite[Part~A, Sections~1--2]{Sha2026-89f}. Maintain vertex prefixes $P_1, P_2, P_3$ and a current row set $W$ extending all three prefixes. At each ordinary step with positive probabilities $(p_1, p_2, p_3)$ summing to $1$, choosing a deterministic pivot $v \in W$ (paying factor $4n/W$ per pivot) and advancing in a color $j$ with degree $\ge p_j(|W| - 1)$ adds unweighted log charge $-\log p_j$. For finitely many history-dependent predictors combined via an equal-weight exponential mixture, the cumulative unweighted charge $C_m$ through step $m$ satisfies $C_m \le C_m^{(\alpha)} + \log N$ for every predictor $\alpha$ in the mixture, and summation by parts gives the weighted bill for prospective output color $i$ with post-step remaining orders $w_1 \ge \dots \ge w_m \ge 0$:
+\begin{equation}\label{eq:sbp}
+-\log D_i(t) \le C_{\mathrm{phase\,2}} + w_m C_m + \sum_{j=1}^{m-1}(w_j - w_{j+1}) C_j + O(t \log N).
+\end{equation}
+Here $C_{\mathrm{phase\,2}}$ is the normalized log-density bound of any valid subproof executed inside the surviving row set $W_m$ (of size $\ge n e^{-C_m}$) for the remaining $w_m$ vertices of color $i$. For any output color $i$ with normalized remaining order $u$, opponent orders $x, y$, and admissible rates $(a, b)$ scaled by $u$, substituting $w = u r$ into \cite[Part~A, eq.~(3)]{Sha2026-89f} gives the ordinary completion bound
+\begin{equation}\label{eq:scaled-ord}
+u(a x + b y) + u^2 I(a, b) + o(1),
+\end{equation}
+and stopping early at remaining order $u_{\mathrm{end}} \in (0, 1]$ (with $u = 1$ at start and observed opponent step counts $v_1, v_2$) gives the prefix bill $a v_1 + b v_2 + \int_{u_{\mathrm{end}}}^1 L_{a,b}(r)\,dr + o(1)$.
+
+\subsection{Prefix Partition, Asymmetric Non-Green Predictor, and Unconditional Saving Transfer}
+
+Set prefix length $L := 52/100$, window $[v_{\mathrm{lo}}, v_{\mathrm{hi}}] := [15/1000, 75/1000]$, stopping ratio $f := 902/1000$, lower ratio $s_{\mathrm{lo}} := 758/1000$, and imbalance thresholds $0 = d_0 < d_1 < d_2 < d_3$ with
+\[
+(d_0, d_1, d_2, d_3) = (0, 17, 36, 53)/1000.
+\]
+Take $\lfloor L t \rfloor$ ordinary prefix steps. For any prospective output color $i$ that takes $v t$ prefix steps ($v \in [0, L]$), its remaining normalized order is $U(v) := 1 - v$, the average remaining order of the other two colors is
+\[
+S(v) := 1 - \frac{L - v}{2} = \frac{74}{100} + \frac{v}{2},
+\]
+their individual remaining orders are $S(v) + D$ and $S(v) - D$ (with $|D| \le (L - v)/2$), and we set $E(v) := S(v) / f$. Color $i$ enters the \emph{window} if
+\begin{equation}\label{eq:window}
+v \in [v_{\mathrm{lo}}, v_{\mathrm{hi}}] = [0.015, 0.075] \qquad \text{and} \qquad |D| \le d_3 E(v) = 0.053 E(v).
+\end{equation}
+
+\begin{lemma}[Prefix Structure, Asymmetric Completion, and Phase-2 Saving Transfer]\label{lem:prefix}
+Under the prefix parameters above, the following four properties hold:
+\begin{enumerate}
+\item \emph{Uniqueness:} For every $v \in [0.015, 0.075]$, the affine function $(L - v)/2 - d_3 E(v)$ is decreasing in $v$ and attains its minimum at $v = 0.075$ with exact rational value $12759/72160 \approx 0.17681541 > 3/40 = 0.075 = v_{\mathrm{hi}}$. Since the other two colors take $(L - v)/2 \pm D \ge (L - v)/2 - d_3 E(v)$ prefix steps, at most one color satisfies \eqref{eq:window}.
+\item \emph{Outer and imbalance ordinary completion (no endpoint-slope precondition needed):} If no color satisfies \eqref{eq:window}, every color $i$ runs its own scaled ordinary completion \eqref{eq:scaled-ord} with scaling factor $u = U(v_i)$ equal to its own remaining order:
+  \begin{itemize}
+  \item If $v_i \notin [0.015, 0.075]$, symmetric rate $k$ gives total normalized bill $\le P_h(v_i) + 2 k S(v_i) U(v_i) + U(v_i)^2 I(k, k) + o(1)$.
+  \item If $v_i \in [0.015, 0.075]$ and $|D| > d_3 E(v_i)$, including both paired predictors $(k_a, k_b)$ and $(k_b, k_a)$ ($0 < k_a \le k_b$) in the finite mixture assigns the larger rate $k_b$ to the smaller opponent order $S - |D|$ and $k_a$ to $S + |D|$ for either sign of $D$, giving completion cost $U((k_a + k_b)S - (k_b - k_a)|D|) + U^2 I(k_a, k_b)$, which is nonincreasing in $|D|$ and hence maximized at $|D| = d_3 E(v_i)$. Combining with the prefix imbalance saving yields total normalized bill at most
+\[
+P_h(v_i) - \frac{2 U(v_i)(d_3 E(v_i))^2}{L - v_i} + U\bigl((k_a + k_b)S - (k_b - k_a)d_3 E\bigr) + U^2 I(k_a, k_b) + o(1).
+\]
+  \end{itemize}
+  Because each prospective output scales \eqref{eq:scaled-ord} by its own remaining order $U(v_i)$, no endpoint-slope condition is required here (unlike the $w = E$ completion below, where all three colors share the single scale $E$).
+\item \emph{Unconditional Phase-2 transfer of Green's prefix saving:} Suppose a unique color (named \emph{Green}) satisfies \eqref{eq:window} and lies in band $m \in \{0, 1, 2\}$, meaning $d_m E(v) \le |D| \le d_{m+1} E(v)$. Include in the prefix mixture all $O(t)$ retrospective split-ratio variants of each prefix predictor $h$ (splitting $2 e^{-h/u}$ in ratio $z : 1 - z$ for $z = (\ell + 1)/(\ell + m + 2)$ as in \cite[Part~A, Section~3]{Sha2026-89f}). By \eqref{eq:sbp}, the prefix row set $W_N$ enters Green's final count with exact weight $w_N = U(v) t$ on \emph{every} Phase-2 branch (forced Green pivots from $U t$ down to $w t$ plus $w t$ Book Green vertices, or $U t$ ordinary completion vertices). Applying the empirical split predictor solely to the $w_N C_N$ term reduces Green's normalized prefix bill to at most
+\[
+P_h(v) - \frac{2 U(v) D^2}{L - v} + o(1) \le P_h(v) - \frac{2 (1 - b)(d_m E(a))^2}{L - a} + o(1)
+\]
+for $v \in [a, b] \subseteq [v_{\mathrm{lo}}, v_{\mathrm{hi}}]$ (since $1 - v \ge 1 - b > 0$, $E(v) \ge E(a) > 0$, and $1/(L - v) \ge 1/(L - a) > 0$). This saving is applied \emph{exclusively} to Green, never to Red or Blue.
+\item \emph{Asymmetric non-green prefix predictor $P_{a_o, b_o}$:} When Green satisfies \eqref{eq:window}, a non-green color $j$ with remaining order $S(v) + D_j$ ($|D_j| \le d_3 E(v)$) took $v_j = 1 - (S(v) + D_j) = (L - v)/2 - D_j$ prefix steps, while Green took $v$ steps and the other non-green color took $(L - v)/2 + D_j$ steps. Including the per-cell asymmetric predictor $(a_o, b_o)$ (rate $a_o$ on Green, $b_o$ on the other non-green color) yields prefix bill
+\[
+P_{a_o, b_o}(v, D_j) = a_o v + b_o\!\left(\frac{L - v}{2} + D_j\right) + \int_{S(v) + D_j}^{1} L_{a_o, b_o}(u)\,du + o(1).
+\]
+Since $S(v) + D_j \in (0, 1]$ on every window cell (explicitly verified at all endpoints), Lemma~\ref{lem:Lconvex}(3) implies that the tangent plane at $u_m = S(\mathrm{mid}) + d_3 E(\mathrm{mid})$ is a global affine upper bound in $(v, D_j)$ for both signs of $D_j$.
+\end{enumerate}
+\end{lemma}
+
+\subsection{Split-Ceiling Book Lemma and Part D Score Verification}
+
+We invoke the Three-Color Common Score Lemma of \cite[Part~D]{Sha2026-89f}, which holds for \emph{any} real score exponent $J > 0$ and density $0 < p < 1$ (specifically $J_0 = 5$, $J_1 = 6$, $J_2 = 9$ for our three bands). Let $s \in [s_{\mathrm{lo}}, f] = [0.758, 0.902]$ and $d \in [-d_{\max, m}, +d_{\max, m}]$ ($d_{\max, m} = d_{m+1} \in \{0.017, 0.036, 0.053\}$), with local target orders $k$, $x k$, $y k$ where $x = s + d$ (Red) and $y = s - d$ (Blue). Note that $y_{\min, m} := s_{\mathrm{lo}} - d_{\max, m} \in \{0.741, 0.722, 0.705\} > 0$ and $x, y \le f + d_{\max, m} \le 0.955 < 1$.
+
+\begin{lemma}[Split-Ceiling Book Lemma]\label{lem:book}
+Fix band $m \in \{0, 1, 2\}$ with integer score power $J = J_m \in \{5, 6, 9\}$, slope count $K = 16$, $23$ heat planes $(A_i, B_i, I_i)_{i=1}^{23}$, asymmetric Red suffix $(h_g, h_b, I_*)$, and affine ceilings
+\[
+g_{\mathrm{win}}(s) = g_0 + g_1 s, \qquad g_{\mathrm{red}}(s) = g_{r,0} + g_{r,1} s.
+\]
+Assume Red edge density is at least $p(d) = p_0 + p_{s,m} d \in (0, 1)$ (with $p_0 = 4519/10000$). Suppose all finite inequalities verified by \texttt{certify\_89f.py} / \texttt{recount\_89f\_independent.py} hold for box $m$:
+\begin{enumerate}
+\item $I_i \ge I(A_i, B_i)$ and $L_{A_i, B_i}(y_{\min, m}) > B_i$ for all $1 \le i \le 23$; $A_1 \ge \dots \ge A_K$; $I_* \ge I(h_g, h_b)$ with $e^{-h_g} + e^{-h_b} < 1$.
+\item Defining stopping offsets exclusively from $g_{\mathrm{win}}(s)$,
+\[
+b_i(s, d) := A_i x + B_i y + I_i - g_{\mathrm{win}}(s) > 0 \quad (1 \le i \le 23), \qquad \Delta(t) := \max_{0 \le i \le 23}(A_i t - b_i)
+\]
+(with $A_0 = b_0 = 0$), every menu entry in the winner schedule ($n_W = 256$ bins) and Red schedule ($n_R = 256$ bins) satisfies the strict Part~D eq.~(1) inequalities at both endpoints $d = \pm d_{\max, m}$ with shared $z$, Red weighted average $\le K(\pm d_{\max, m})$, and winner corner budget $c y + M_W(d) + \frac{J}{K}\sum_{i=1}^K b_i(s, d) < g_{\mathrm{win}}(s)$ at all four corners $(s, d) \in \{s_{\mathrm{lo}}, f\} \times \{\pm d_{\max, m}\}$.
+\item On each of $28$ equal panels covering $T \in [0, f + d_{\max, m}]$, using the affine lower support $H(s, d, T) \le \int_0^T \Delta(t)\,dt$ from the $100$-bin cut sequence (where cut index $0$ picks the valid trivial bound $0 \le \Delta(t)$), all $24$ affine possibilities for $\Delta(T) \in \{0\} \cup \{A_i T - b_i\}_{i=1}^{23}$ satisfy, across all $27$ tensor-product Bernstein coefficients on $[s_{\mathrm{lo}}, f] \times [-d_{\max, m}, +d_{\max, m}] \times [T_{\mathrm{panel}}]$,
+\begin{align}\label{eq:red3d}
+(c_g + y c_q)T + K(d) T^2 &- J H(s, d, T) \nonumber\\
+&+ (x - T)\bigl[\Delta(T) + h_g + h_b y + (x - T) I_*\bigr] < g_{\mathrm{red}}(s).
+\end{align}
+\end{enumerate}
+Then, for sufficiently large $n$ and $k \to \infty$, at least one of the following holds inside the host graph of $n$ vertices:
+\begin{itemize}
+\item Green attains normalized $k$-clique density $\ge \exp(-(g_{\mathrm{win}}(s) + o(1)) k^2)$, or
+\item Blue attains normalized $(yk)$-clique density $\ge \exp(-(g_{\mathrm{win}}(s) + o(1)) k^2)$, or
+\item Red attains normalized $(xk)$-clique density $\ge \exp(-(g_{\mathrm{red}}(s) + o(1)) k^2)$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+First, we justify interior-$d$ coverage for $d \in [-d_{\max, m}, +d_{\max, m}]$ \cite[Part~D, Uniformity]{Sha2026-89f}: keep each row's $z \in (0, 1)$ fixed and linearly interpolate $p(d)$, $y(d)$, $W_j(d)$, $R_j(d)$, and $K(d)$ between $d = -d_{\max, m}$ and $d = +d_{\max, m}$. In Part~D eq.~(1), the active right-hand side $-J\log p - \log(1-y) + y(1-z)/z$ is convex in $(p, y)$ and the alternative charge $-\log y - (1-z)(1-y) + J D(p, z)$ is convex in $(p, y)$ (since $\partial_{pp} D(p, z) = z^2 / [p^2(p + (1-p)z)] > 0$), while the left-hand side $-\log(e^{-b} + e^{-c})$ is concave in $(b, c)$ by H\"older's inequality. Strict endpoint feasibility at $d = \pm d_{\max, m}$ therefore implies strict feasibility for every $d \in [-d_{\max, m}, +d_{\max, m}]$, and compactness of the finite menu family yields uniform Part~D constants $(m_{\mathrm{score}}, \tau, p - P)$ across all three bands. The weighted averages $M_W(d)$ and $M_R(d) \le K(d)$ are affine in $d$, and the winner budget and stopping intercepts $b_i(s, d)$ are affine in $(s, d)$, so corner checks suffice.
+
+Now run the exact walk and stopping rule (S) of \cite[Part~C, Sections~2--5]{Sha2026-89f} with score power $J = J_m$, stopping in $Y$ whenever $\Delta(t) > 0$ and $|Y| \ge n e^{-k \Delta(t)}$, where $\Delta$ uses the $g_{\mathrm{win}}$-defined offsets $b_i$:
+\begin{itemize}
+\item \emph{Green or Blue stops in $Y$ at (S):} Pick a maximizing plane $i \ge 1$ with $\Delta(t) = A_i t - b_i > 0$. Inside $Y$, ordinary completion \eqref{eq:scaled-ord} for Green costs $\le \Delta(t) + A_i(x - t) + B_i y + I_i = A_i x + B_i y + I_i - b_i = g_{\mathrm{win}}(s)$. For Blue, using the same rates $(A_i, B_i)$ gives $\le y\Delta(t) + A_i(x - t) + B_i + I(A_i, B_i; y) \le \Delta(t) + A_i(x - t) + B_i y + I_i = g_{\mathrm{win}}(s)$, since $y \le 1$, $\Delta(t) > 0$, and $I_i - I(A_i, B_i; y) \ge \int_y^1 L_{A_i, B_i}(u)\,du \ge (1 - y) B_i$ by $L_{A_i, B_i}(y_{\min, m}) > B_i$ and Lemma~\ref{lem:Lconvex}(1).
+\item \emph{Green or Blue completes in $X$:} Since $A_1 \ge \dots \ge A_K$, the running average $\bar A(v) = v^{-1} \int_0^v A(r)\,dr$ is nonincreasing, so evaluating at right bin endpoints $v_j = j/n_W$ is conservative. Green pays $\le c y + M_W(d) + \frac{J}{K}\sum_{i=1}^K b_i < g_{\mathrm{win}}(s)$. For Blue (swapped menu, rescaled by its own remaining fraction), since $0 < y \le 1$ and $c, M_W, b_i > 0$, Blue pays $\le c y + y^2 M_W(d) + y \frac{J}{K}\sum_{i=1}^K b_i < g_{\mathrm{win}}(s)$.
+\item \emph{Red completes in $X$ or stops in $Y$:} After $T k$ Red spine pivots ($0 \le T \le x$), Part~D score retention gives spine bill $\le (c_g + y c_q) T + K(d) T^2 - J \int_0^T \Delta(t)\,dt + o(1)$, where $H(s, d, T) \le \int_0^T \Delta(t)\,dt$ because every cut index $i \ge 1$ chooses an affine lower support $A_i t - b_i \le \Delta(t)$ and index $0$ chooses $0 \le \Delta(t)$. In $Y$, remaining Red order $r = x - T \ge 0$ uses scaled asymmetric ordinary completion \eqref{eq:scaled-ord} with opponents Green (order $1$, rate $r h_g$) and Blue (order $y$, rate $r h_b$), paying $\le r(\Delta(T) + h_g + h_b y + r I_*)$. Every summand of \eqref{eq:red3d} has coordinate degree at most $2$ in each of $(s, d, T)$, and strict negativity of all $27$ tensor-product Bernstein coefficients over the entire prism $[s_{\mathrm{lo}}, f] \times [-d_{\max, m}, +d_{\max, m}] \times [0, f + d_{\max, m}]$ (which contains $\{0 \le T \le x\}$) enforces \eqref{eq:red3d} strictly against $g_{\mathrm{red}}(s)$. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Forced-Walk Phase, Exact Non-Green Cost, and Limit Perturbations}
+
+When Green enters window \eqref{eq:window} in band $m \in \{0, 1, 2\}$ ($d_m E \le |D| \le d_{m+1} E$), fix band $m$'s threshold slope $p_{s, m}$ for the entire forced-walk phase. While Green's remaining order $w$ decreases from $U(v)$ down to $E(v)$, set $s := S(v) / w \in [S(v)/U(v), f] \subseteq [s_{\mathrm{lo}}, f]$ (since $S(v)/U(v)$ is strictly increasing on $[v_{\mathrm{lo}}, v_{\mathrm{hi}}]$, ranging from $0.758883 > 0.758$ to $0.840541 < 0.902$) and $d := \pm D / w$ (so $|d| \le d_{m+1} E / w \le d_{\max, m}$). Test each non-green color's current edge density against $p_0 + p_{s, m} d$.
+
+\begin{itemize}
+\item \emph{Book entry:} If either non-green color reaches its threshold at remaining Green order $w \in [E, U]$, name that color \emph{Red} and the other \emph{Blue}, and apply Lemma~\ref{lem:book} at scale $k = w t$. Note that \emph{either} non-green color (residual order $S + D_j$, $D_j \in [-d_{m+1} E, +d_{m+1} E]$) may become Red or Blue. Because both non-green colors are tested symmetrically against $p_0 + p_{s,m} d$ and $p_0 - p_{s,m} d$, their thresholds sum identically to $2 p_0 = 9038/10000$.
+\item \emph{Forced Green step:} If neither non-green color reaches its threshold, Green edge density exceeds $1 - 2 p_0 = 962/10000 > 0$. By averaging (with slack $\eta_t = 1/t$, paying $O(t \log t)$ total), take a forced Green pivot with unweighted log charge $\le Q + o(1)$, where $Q := -\log(1 - 2 p_0) > 0$. During forced Green steps from $U$ down to $w$, Green's remaining order runs from $U t$ down to $w t$, paying $Q(U^2 - w^2)/2 + o(1)$ by \eqref{eq:sbp}, while each non-green color $j$ keeps constant remaining order $(S + D_j) t$ and therefore pays exact normalized cost $Q(U - w)(S + D_j) + o(1)$ (not transcendental in $w$).
+\item \emph{2D Tensor-Bernstein Certification:} Parameterize $w(v, \lambda) = (1 - \lambda) E(v) + \lambda U(v)$ on $8$ equal $\lambda$-panels covering $[0, 1]$. For fixed $(v, \lambda)$, the five composed output bounds (Green with $g_{\mathrm{win}}$ and saving $\mathrm{sav}_m$; Blue at $\pm d_{m+1} E$ with $g_{\mathrm{win}}$; Red at $\pm d_{m+1} E$ with $g_{\mathrm{red}}$) are affine in $D_j$ (so testing $D_j = \pm d_{m+1} E$ covers every $D_j \in [-d_{m+1} E, +d_{m+1} E]$) and have coordinate degree at most $(2, 2)$ in $(v, \lambda)$. Hence checking all $9$ tensor-product Bernstein coefficients strictly below $G = 211/100$ certifies every entry time $w \in [E, U]$ and every Red/Blue assignment simultaneously.
+\item \emph{Ordinary completion at $w = E$:} If forced Green moves reach $w = E$, run common-rate ordinary completion scaled by $E \kappa$ ($\kappa = 77550/100000$). Green pays $E^2(2 \kappa f + I(\kappa, \kappa))$. A non-green output of order $y E$ with $y \in [f - d_3, f + d_3] = [0.849, 0.955]$ pays at most $E^2(\kappa(1 + 2f - y) + I(\kappa, \kappa; y)) \le E^2(2 \kappa f + I(\kappa, \kappa))$, because both verifiers certify $L_{\kappa, \kappa}(f - d_3) > \kappa$ strictly and $L_{\kappa, \kappa}$ is increasing, so $\int_y^1 L_{\kappa, \kappa}(u)\,du \ge \kappa(1 - y)$.
+\item \emph{Finite-$t$ rounding and band boundaries:} As in \cite[Part~A, Section~5]{Sha2026-89f}, finite-$t$ integer orders perturb $(v, D, w, s, d)$ by $O(1/t)$. Adjacent bands overlap at their closed boundaries $d_1 E$ and $d_2 E$; projecting a boundary point by $O(1/t)$ into the closed band changes the continuous polynomial costs and prefix saving by $O(1/t) = o(1)$, absorbed by our uniform strict margin $> 3.5 \times 10^{-5}$ below $G = 211/100$. Sending $n \to \infty$ at fixed $t$ and then $t \to \infty$ completes the proof of Theorem~\ref{thm:main}.
+\end{itemize}
+
+\section{Dual Independent Zero-Float Verification and Directed Rounding}
+
+Every finite inequality is certified independently by two pure-stdlib Python programs sharing zero code, zero floating-point operations (\texttt{ast-zero-float-check.py}: $0$ violations each), and zero raw \texttt{assert} or \texttt{\_\_debug\_\_} guards (safe under \texttt{python3 -B -O -I -S -W error}):
+
+\begin{enumerate}
+\item \textbf{Primary verifier (\texttt{certify\_89f.py}, binary scale $S = 2^{96}$):}
+  \begin{itemize}
+  \item \emph{Logarithm:} Reduces $n/d$ to $v \in [1, 2)$ ($2^k v$) and evaluates the $30$-term floor-truncated $\operatorname{atanh}$ series at $x = (v-1)/(v+1) \in [0, 1/3]$. Inductively, $e_0 = S x - t < 1$, $S x^2 - \mathrm{sq} < 5/3$, and $e_{m+1} \le e_m/9 + 14/9 < 2$, so summing $(e_m/k + 1)$ over the $30$ odd $k \le 59$ gives $< 36$, doubled to $< 72$ ULPs, plus truncation tail $\le 9/(4 \cdot 61 \cdot 3^{61}) < 1/S$ (verified in \texttt{check\_constants}). Total one-sided error is $< 73 \ll 1024 = \texttt{LOG\_ERR}$.
+  \item \emph{Negative exponential:} For $n \ge 74 d$, $S e^{-74} < S(3/8)^{74} < 1$ (since $e > 8/3$, verified in code). Otherwise scales by $2^{-9}$ ($x < 1/4$), runs $24$-step directed alternating Horner ($P_{24}(x) - x^{25}/25! < e^{-x} < P_{24}(x)$ with $4^{-25}/25! < 1/S$), subtracts $1$ ULP from the lower bound, and squares $9$ times with outward floor/ceiling.
+  \item \emph{Quadrature and polynomials:} Quadratic mesh $u(1 - j^2/n^2)$ for \texttt{area\_bin}, $64$-panel trapezoid for concave tangent $P_h$ and $P_{\mathrm{other}}$, and exact value-to-Bernstein conversion in 1D, 2D, and 3D.
+  \end{itemize}
+\item \textbf{Independent recount (\texttt{recount\_89f\_independent.py}, decimal scale $D = 10^{28}$):}
+  \begin{itemize}
+  \item \emph{Logarithm:} Pure-integer Newton \texttt{isqrt} ($4$ directed square-root brackets reducing $[1, 2]$ into $[1, 1 + 1/16)$) followed by directed alternating Mercator sums $M_{26}(u_{\mathrm{lo}}) \le \log(1+u) \le M_{25}(u_{\mathrm{hi}})$.
+  \item \emph{Negative exponential:} Cutoff $n \ge 70 d$ ($D(3/8)^{70} < 1$), $8$ halvings ($y < 3/10$), forward directed alternating Taylor bounds $T_{27}(y) \le e^{-y} \le T_{26}(y)$, and $8$ outward squarings.
+  \item \emph{Quadrature and tensor-product box blossoms:} Uniform mesh for \texttt{area\_uniform\_dec}, integral-difference plus chord majorant for $P_h(v)$, and direct algebraic tensor-product box polarized blossoms (\texttt{\_polar\_prod3} maps $s \mapsto m_s$, $s^2 \mapsto p_s$, and mixed terms $sd \mapsto m_s m_d$, identically reproducing all $27$ tensor-product Bernstein coefficients and self-tested on a non-separable 3D product).
+  \end{itemize}
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Metric / Gate & \texttt{certify\_89f.py} & \texttt{recount\_89f\_independent.py} \\
+\midrule
+Command & \texttt{python3 -B -O -I -S -W error} & \texttt{python3 -B -O -I -S -W error} \\
+AST zero-float / raw asserts & $0$ violations / $0$ asserts & $0$ violations / $0$ asserts \\
+Certified worst prefix bound & $\le 2.109964 < 2.11$ & $\le 2.109950 < 2.11$ \\
+Prefix checks (1D + 2D) & $1{,}872$ & $1{,}872$ \\
+Part~D fee endpoints & $3{,}072$ & $3{,}072$ \\
+3D Red Bernstein / blossom & $54{,}432$ coeffs & $54{,}432$ evals \\
+Min stopping intercept $b_i$ & $4732879111 / (2 \cdot 10^{12}) > 0.002366$ & $4732879111 / (2 \cdot 10^{12}) > 0.002366$ \\
+Label-matched neg.\ controls & $17/17$ REJECTED & $12/12$ REJECTED \\
+Runtime / Peak RSS & $43.02\text{ s}$ / $74.1\text{ MiB}$ & $71.29\text{ s}$ / $78.1\text{ MiB}$ \\
+\bottomrule
+\end{tabular}
+\caption{Dual independent zero-float verification receipts on \texttt{witness\_89f.json}.}
+\end{table}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Artifact & SHA-256 Digest \\
+\midrule
+\texttt{certify\_89f.py} & \texttt{\seqsplit{caab71213fb504c4adb299f957dac7bd28fb2d22a98c1ef5f25d01c01dfb7d95}} \\
+\texttt{recount\_89f\_independent.py} & \texttt{\seqsplit{dc6d9bc72f6eda75a117ea0a4e80cf5f544d307877fb9deb1a04f7c8c7c8de5a}} \\
+\texttt{witness\_89f.json} & \texttt{\seqsplit{3775a0334d8af597506dbcf3f142a157f532310f396f39ef483bf424935dfb77}} \\
+\bottomrule
+\end{tabular}
+\caption{SHA-256 digests of the verified code and witness artifacts.}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{CY2011} J.~Cummings and M.~Young, \emph{Graphs containing triangles are not $3$-common}, J.\ Combinatorics \textbf{2} (2011), 1--14.
+\bibitem{Con2012} D.~Conlon, \emph{On the Ramsey multiplicity of complete graphs}, Combinatorica \textbf{32} (2012), 171--186, Theorem~5. \url{https://arxiv.org/abs/0711.4999}.
+\bibitem{BG2023} R.~Brady and W.~Gasarch, \emph{A pedagogical approach to Ramsey multiplicity}, manuscript, 6 Sep 2023, Corollary~24.
+\bibitem{CFW2026} G.~Chen, Q.~Fan, and C.~Wang, \emph{A new upper bound for diagonal Ramsey numbers $R(n,n)$}, \url{https://arxiv.org/abs/2612.04894v1}, Section~2, Dec 2026.
+\bibitem{Sha2026-89f} T.~Shanahan, \emph{Three-colour Ramsey multiplicity beyond the ordinary pivot recurrence}, 28 Dec 2026, \url{https://github.com/tee-20190/three-color-ramsey-multiplicity/tree/3c35ddae4f7de48b93e3bb31ba17afb58e22d455}, \url{https://doi.org/10.5281/zenodo.25735692}. Unrefereed.
+\end{thebibliography}
+
+\end{document}
